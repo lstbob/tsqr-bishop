@@ -7,7 +7,8 @@ This repository holds the configuration of [bishop](https://github.com/lstbob/bi
 | `cloud/config.toml` | The settings of the cloud watcher |
 | `projects/tsqr.toml` | The repositories, checks and rules of TSQR |
 | `projects/README.md` | Notes about the TSQR project file |
-| `.github/workflows/bishop-cloud.yml` | Starts the watcher from a fixed release of bishop |
+| `.github/workflows/bishop-cloud.yml` | Starts the watcher from a fixed release of bishop. The watcher also starts every hour as a backup |
+| `.github/workflows/import-state.yml` | Imports the saved work folder of an old watcher. Use it one time when the watcher moves |
 | `.github/workflows/notify.yml` | Opens an alert issue in this repository |
 | `.github/workflows/check-secrets.yml` | Tests the three secrets. Start it by hand after you change one |
 | `tests/` | Checks of the configuration |
