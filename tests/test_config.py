@@ -25,6 +25,9 @@ class ConfigTests(unittest.TestCase):
         self.assertIs(self.cfg.project_for("lstbob", "tsqr-ui"), self.project)
         self.assertEqual(self.project.board.number, 4)
 
+    def test_the_cloud_watcher_runs_the_issues(self):
+        self.assertEqual((self.cfg.executor, self.project.owner), ("cloud", "lstbob"))
+
     def test_bishop_cannot_change_its_own_rules(self):
         self.assertNotIn("tsqr-bishop", self.project.repos)
         with self.assertRaises(KeyError):
