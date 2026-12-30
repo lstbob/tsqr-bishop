@@ -9,6 +9,7 @@ This repository holds the configuration of [bishop](https://github.com/lstbob/bi
 | `projects/README.md` | Notes about the TSQR project file |
 | `.github/workflows/bishop-cloud.yml` | Starts the watcher from a fixed release of bishop |
 | `.github/workflows/notify.yml` | Opens an alert issue in this repository |
+| `.github/workflows/check-secrets.yml` | Tests the three secrets. Start it by hand after you change one |
 | `tests/` | Checks of the configuration |
 
 This repository is not in the `repos` list of the project. bishop must not change its own rules.
