@@ -85,6 +85,51 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual((done.returncode, done.stdout), (0, f"BISHOP_ENV BISHOP_DEPLOY_ENV={out}\n"))
             self.assertTrue(out.is_file())
 
+    def run_prepare(self, d, deploy_env, script):
+        root = Path(d)
+        (root / "rt").mkdir()
+        if script is not None:
+            path = root / "tsqr-deploy" / "e2e" / "ci-prepare.sh"
+            path.parent.mkdir(parents=True)
+            path.write_text(script)
+            path.chmod(0o755)
+        return subprocess.run(
+            ["bash", "-c", e2e_for(self.project, "tsqr-support").up[0]], capture_output=True, text=True,
+            env={**os.environ, "BISHOP_RUN_DIR": d, "BISHOP_RUN_ID": "t1", "RUNNER_TEMP": str(root / "rt"),
+                 "BISHOP_DEPLOY_ENV": deploy_env},
+        )
+
+    def test_existing_env_file_is_kept(self):
+        with tempfile.TemporaryDirectory() as d:
+            existing = Path(d) / "existing.env"
+            existing.write_text("A=1")
+            done = self.run_prepare(d, str(existing), None)
+        self.assertEqual((done.returncode, done.stdout), (0, ""))
+
+    def test_failed_prepare_prints_no_env_line(self):
+        with tempfile.TemporaryDirectory() as d:
+            done = self.run_prepare(d, str(Path(d) / "missing.env"), "#!/bin/sh\nexit 1\n")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertNotIn("BISHOP_ENV", done.stdout)
+
+    def test_gates_of_a_service(self):
+        names = [g.name for g in self.cfg.gates_for(self.project, "tsqr-communities")]
+        self.assertEqual(names, ["format", "build", "unit", "integration", "deps", "e2e-api"])
+        e2e = self.cfg.gates_for(self.project, "tsqr-communities")[-1]
+        self.assertEqual((e2e.when, e2e.cwd, e2e.timeout_sec), ("api", "e2e", 3000))
+        self.assertEqual(self.project.branching, "gitflow")
+
+    def test_proposal_names_the_service(self):
+        from bishop import proposals
+        proposal = self.project.proposals[0]
+        body = proposals.render_body(proposal, "tsqr-communities", ["TSQR.Communities.slnx"])
+        self.assertIn("project to `tsqr-communities` that", body)
+        self.assertIn("`TSQR.Communities.IntegrationTests`", body)
+        self.assertNotIn("{", body)
+        self.assertTrue(proposals.is_done(
+            proposal, ["tests/TSQR.X.IntegrationTests/TSQR.X.IntegrationTests.csproj"]))
+        self.assertFalse(proposals.is_done(proposal, ["tests/TSQR.X.Tests/TSQR.X.Tests.csproj"]))
+
 
 class WorkflowTests(unittest.TestCase):
     def test_workflow_and_code_use_the_same_release(self):
