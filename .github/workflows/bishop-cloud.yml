@@ -21,13 +21,13 @@ concurrency:
 
 jobs:
   watch:
-    uses: lstbob/bishop/.github/workflows/watch.yml@v0.7.55
+    uses: lstbob/bishop/.github/workflows/watch.yml@v0.7.56
     permissions:
       contents: read
       actions: write
     with:
       config: cloud/config.toml
-      bishop-ref: v0.7.55
+      bishop-ref: v0.7.56
       git-name: lstbob
       git-email: 215401515+lstbob@users.noreply.github.com
       dotnet-version: 10.0.x
