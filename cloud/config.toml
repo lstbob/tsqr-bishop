@@ -12,6 +12,9 @@ trigger_label = "bishop"
 auto_merge = true
 auto_release = true
 
+[limits]
+max_cost_usd_per_issue = 40.0
+
 [models]
 plan = "sonnet"
 plan_escalate = "opus"
